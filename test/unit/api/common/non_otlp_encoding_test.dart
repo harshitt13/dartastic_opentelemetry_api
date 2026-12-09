@@ -59,21 +59,22 @@ void main() {
   });
 
   test('attribute debug rendering is bounded and does not report errors', () {
-    OTelAPI.setErrorHandler((error, _) => throw StateError('$error'));
+    final reports = <Object>[];
+    OTelAPI.setErrorHandler((error, _) => reports.add(error));
     AnyValue deep = const AnyValueString('hidden leaf');
     for (var i = 0; i < 129; i++) {
       deep = AnyValueArray([deep]);
     }
     final attrs = OTelAPI.attributesFromMap({
-      'nan': double.nan,
       'bytes': Uint8List.fromList([1, 2, 3]),
       'deep': deep,
     });
 
     final output = attrs.toString();
-    expect(output, startsWith('{nan: NaN, bytes: <3 bytes>, deep: '));
+    expect(output, startsWith('{bytes: <3 bytes>, deep: '));
     expect(output, contains('...'));
     expect(output, isNot(contains('hidden leaf')));
+    expect(reports, isEmpty);
   });
 
   for (final maps in [false, true]) {

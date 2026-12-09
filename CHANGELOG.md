@@ -41,15 +41,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and other objects via guarded `toString()`. Collection cycles and
   containers past the 128-level safety guard yield `AnyValueNull` and report
   via `OTelErrorHandling`. `AnyValue.fromBytes()` takes a `Uint8List` and
-  stores an unmodifiable copy. `toObject()` preserves the byte type
+  stores a private copy. `value` and `toObject()` return fresh `Uint8List` copies
   ([#148](https://github.com/MindfulSoftwareLLC/dartastic_opentelemetry_api/pull/148)).
   Typed `Attributes` getters return null quietly for `AnyValueNull`
   ([#123](https://github.com/MindfulSoftwareLLC/dartastic_opentelemetry_api/pull/123)).
 
 ### Changed
 
-- **BREAKING**: The API package now requires Dart 3.3 or later to support
-  unmodifiable typed byte views
+- Set the API package's declared minimum Dart version to 3.4, matching the
+  existing requirements of `collection` and `web`
+  ([#148](https://github.com/MindfulSoftwareLLC/dartastic_opentelemetry_api/pull/148)).
+
+- `Attributes.toString()` now uses the `{key: value}` debug format instead of
+  indented JSON. Values use `AnyValue` debug rendering, which abbreviates bytes
+  and deep nesting
   ([#148](https://github.com/MindfulSoftwareLLC/dartastic_opentelemetry_api/pull/148)).
 
 - **BREAKING**: `Attributes.toJson()` now emits base64 strings for bytes and
@@ -111,9 +116,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reports once per conversion, and typed double lists retain their element
   types on JavaScript compilers. Enum conversion preserves custom `toString()`
   wire values, including semantic-convention values
-  ([#123](https://github.com/MindfulSoftwareLLC/dartastic_opentelemetry_api/pull/123)).
-- `Attributes.toString` falls back to `AnyValue.toString` rendering when JSON
-  encoding fails on non-finite doubles (`NaN`, `Infinity`), never throwing
   ([#123](https://github.com/MindfulSoftwareLLC/dartastic_opentelemetry_api/pull/123)).
 
 ## [1.0.0-rc.4] - 2026-10-08

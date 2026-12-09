@@ -61,7 +61,7 @@ sealed class AnyValue {
         AnyValueInt(value: final v) => v,
         AnyValueDouble(value: final v) =>
           json && !v.isFinite ? v.toString() : v,
-        AnyValueBytes(value: final v) => json ? base64Encode(v) : v,
+        AnyValueBytes bytes => json ? base64Encode(bytes._bytes) : bytes.value,
         AnyValueArray(value: final v) =>
           v.map((item) => convert(item, depth + 1)).toList(),
         AnyValueMap(value: final v) =>
@@ -97,7 +97,7 @@ sealed class AnyValue {
       AnyValueBool(value: final v) => '$v',
       AnyValueInt(value: final v) => '$v',
       AnyValueDouble(value: final v) => '$v',
-      AnyValueBytes(value: final v) => '<${v.length} bytes>',
+      AnyValueBytes bytes => '<${bytes._bytes.length} bytes>',
       AnyValueArray(value: final v) =>
         '[${v.map((e) => e._describe(depth + 1)).join(', ')}]',
       AnyValueMap(value: final v) =>
@@ -416,15 +416,17 @@ class AnyValueMap extends AnyValue {
 ///
 /// [toObject] retains the byte type. [toJson] encodes the bytes as base64.
 class AnyValueBytes extends AnyValue {
-  /// The wrapped bytes, which are unmodifiable.
-  final Uint8List value;
+  final Uint8List _bytes;
+
+  /// A copy of the bytes. Changes to it do not affect this value.
+  Uint8List get value => Uint8List.fromList(_bytes);
 
   /// Creates an immutable copy of [value].
-  AnyValueBytes(Uint8List value)
-      : value = Uint8List.fromList(value).asUnmodifiableView();
+  AnyValueBytes(Uint8List value) : _bytes = Uint8List.fromList(value);
+
   // Deep hashing walks the whole payload, which for bytes may be large, and
   // this value is immutable, so compute it once on first use.
-  late final int _hashCode = const DeepCollectionEquality().hash(value);
+  late final int _hashCode = const DeepCollectionEquality().hash(_bytes);
 
   @override
   int get hashCode => _hashCode;
@@ -432,5 +434,5 @@ class AnyValueBytes extends AnyValue {
   @override
   bool operator ==(Object other) =>
       other is AnyValueBytes &&
-      const DeepCollectionEquality().equals(value, other.value);
+      const DeepCollectionEquality().equals(_bytes, other._bytes);
 }

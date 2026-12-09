@@ -362,8 +362,8 @@ class Attributes {
   /// Depth is counted from each attribute value, with at most one depth
   /// report per attribute. This lossy representation is not OTLP/JSON. [fromJson] reads encoded
   /// bytes and non-finite doubles back as strings.
-  Map<String, Object?> toJson() =>
-      _entries.map((key, attribute) => MapEntry(key, attribute.value.toJson()));
+  Map<String, dynamic> toJson() => _entries.map<String, dynamic>(
+      (key, attribute) => MapEntry(key, attribute.value.toJson()));
 
   @override
   bool operator ==(Object other) {

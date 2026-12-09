@@ -256,16 +256,22 @@ void main() {
             throwsUnsupportedError);
       });
 
-      test('AnyValueBytes copies the caller list and is unmodifiable', () {
-        final source = Uint8List.fromList([1, 2]);
+      test('mutating byte copies preserves JSON, equality and hashing', () {
+        final source = Uint8List.fromList([104, 105]);
         final value = AnyValueBytes(source);
+        final equalValue = AnyValueBytes(source);
         final hashBefore = value.hashCode;
+        final values = {value};
 
-        source[0] = 3;
+        source[0] = 0;
+        value.value[0] = 0;
+        (value.toObject() as Uint8List)[1] = 0;
 
-        expect(value.value, equals([1, 2]));
-        expect(value.hashCode, equals(hashBefore));
-        expect(() => value.value[0] = 4, throwsUnsupportedError);
+        expect(value.value, [104, 105]);
+        expect(value.toJson(), 'aGk=');
+        expect(value, equalValue);
+        expect(value.hashCode, hashBefore);
+        expect(values, contains(equalValue));
       });
 
       test('a mutated source list does not corrupt Set membership', () {
