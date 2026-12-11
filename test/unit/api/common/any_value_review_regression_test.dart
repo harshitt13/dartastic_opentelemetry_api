@@ -8,6 +8,28 @@ void main() {
   setUp(OTelAPI.reset);
   tearDown(OTelAPI.reset);
 
+  test('wrapped containers obey the input depth guard and preserve scalars',
+      () {
+    final reports = <Object>[];
+    OTelAPI.setErrorHandler((error, _) => reports.add(error));
+    Object input = [
+      AnyValueArray([]),
+      AnyValueMap({}),
+      const AnyValueInt(42),
+    ];
+    for (var i = 0; i < 127; i++) {
+      input = [input];
+    }
+
+    var value = AnyValue.fromObject(input);
+    expect(reports, hasLength(1));
+    for (var i = 0; i < 127; i++) {
+      value = (value as AnyValueArray).value.single;
+    }
+    expect((value as AnyValueArray).value,
+        [const AnyValueNull(), const AnyValueNull(), const AnyValueInt(42)]);
+  });
+
   for (final kind in ['list', 'map']) {
     test('$kind cycle reaches a rethrowing handler exactly once', () {
       final list = <Object?>[];

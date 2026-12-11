@@ -172,15 +172,17 @@ sealed class AnyValue {
   static AnyValue _fromObject(Object? obj, int depth, Set<Object> path,
       {bool preserveDouble = false}) {
     if (depth >= _maxDepth &&
-        (obj is Map || (obj is Iterable && obj is! Uint8List))) {
+        (obj is Map ||
+            (obj is Iterable && obj is! Uint8List) ||
+            obj is AnyValueArray ||
+            obj is AnyValueMap)) {
       if (path.add(_depthReported)) {
         OTelErrorHandling.report(ArgumentError(
             'AnyValue nesting exceeds the maximum depth of $_maxDepth'));
       }
       return const AnyValueNull();
     }
-    // An AnyValue at any depth passes through; the fallback below would
-    // stringify it.
+    // An existing AnyValue that passes the depth check is reused as is.
     if (obj is AnyValue) {
       return obj;
     }
